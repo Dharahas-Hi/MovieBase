@@ -17,7 +17,7 @@ function Genres() {
         setLoading(true);
         const { data } = await fetchGenres();
         setGenres(data);
-      } catch (err) {
+      } catch {
         setError("Unable to connect to the server");
       } finally {
         setLoading(false);

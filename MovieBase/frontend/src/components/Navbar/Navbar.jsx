@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { LuClapperboard } from "react-icons/lu";
 import { fetchGenres } from "../../services/api";
-import { useTheme } from "../../context/ThemeContext";
+import { useTheme } from "../../hooks/useTheme";
 import "./Navbar.css";
 
 function Navbar() {
@@ -31,7 +31,9 @@ function Navbar() {
       try {
         const { data } = await fetchGenres();
         setGenres(data.slice(0, 12));
-      } catch {}
+      } catch {
+        setGenres([]);
+      }
     };
     loadGenres();
   }, []);

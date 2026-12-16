@@ -22,7 +22,7 @@ function GenreMovies() {
 
         const { data } = await fetchMoviesByGenre(id);
         setMovies(data);
-      } catch (err) {
+      } catch {
         setError("Failed to load movies for this genre.");
       } finally {
         setLoading(false);

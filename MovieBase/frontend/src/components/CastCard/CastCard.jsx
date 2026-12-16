@@ -1,8 +1,6 @@
 import { useState } from "react";
 import "./CastCard.css";
 
-const FALLBACK_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect fill='%23333' width='80' height='80' rx='40'/%3E%3Ctext fill='%23888' font-family='Arial' font-size='28' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3E?%3C/text%3E%3C/svg%3E";
-
 function CastCard({ cast }) {
   const [imgFailed, setImgFailed] = useState(false);
 

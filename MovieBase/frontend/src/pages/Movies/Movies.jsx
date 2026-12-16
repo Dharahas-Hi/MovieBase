@@ -33,7 +33,9 @@ function Movies() {
       const newMovies = data.movies || [];
       setMovies((prev) => [...prev, ...newMovies]);
       setPage(nextPage);
-    } catch {}
+    } catch {
+      console.error("Unable to load more movies.");
+    }
   };
 
   const handleSortChange = (newSort) => {
@@ -49,7 +51,7 @@ function Movies() {
   return (
     <div className="movies-page">
       <div className="movies-header">
-        <h1>🎬 Movies</h1>
+        <h1>Movies</h1>
         <p className="movies-subtitle">
           Explore popular movies from around the world.
         </p>
@@ -58,19 +60,19 @@ function Movies() {
             className={`sort-btn ${sort === "rating" ? "active" : ""}`}
             onClick={() => handleSortChange("rating")}
           >
-            ⭐ Rating {sort === "rating" && (order === "desc" ? "↓" : "↑")}
+            Rating {sort === "rating" && (order === "desc" ? "↓" : "↑")}
           </button>
           <button
             className={`sort-btn ${sort === "year" ? "active" : ""}`}
             onClick={() => handleSortChange("year")}
           >
-            📅 Year {sort === "year" && (order === "desc" ? "↓" : "↑")}
+            Year {sort === "year" && (order === "desc" ? "↓" : "↑")}
           </button>
           <button
             className={`sort-btn ${sort === "title" ? "active" : ""}`}
             onClick={() => handleSortChange("title")}
           >
-            🔤 Title {sort === "title" && (order === "desc" ? "↓" : "↑")}
+            Title {sort === "title" && (order === "desc" ? "↓" : "↑")}
           </button>
         </div>
       </div>

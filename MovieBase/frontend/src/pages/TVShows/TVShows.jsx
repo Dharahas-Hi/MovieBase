@@ -30,13 +30,15 @@ function TVShows() {
       const data = await fetchTVShowsPage(nextPage, 40);
       setShows((prev) => [...prev, ...(data.movies || [])]);
       setPage(nextPage);
-    } catch {}
+    } catch {
+      console.error("Unable to load more TV shows.");
+    }
   };
 
   return (
     <div className="tvshows-page">
       <div className="tvshows-header">
-        <h1>📺 TV Shows</h1>
+        <h1>TV Shows</h1>
         <p className="tvshows-subtitle">Explore popular TV series and shows.</p>
       </div>
 

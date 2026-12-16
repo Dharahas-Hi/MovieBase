@@ -48,6 +48,7 @@ function MovieDetails() {
 
   const [movie, setMovie] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [showTrailer, setShowTrailer] = useState(false);
   const [cast, setCast] = useState([]);
   const [reviews, setReviews] = useState([]);
@@ -93,12 +94,21 @@ function MovieDetails() {
 
   useEffect(() => {
     const loadMovie = async () => {
+      setLoading(true);
+      setError(null);
       try {
         const { data } = await fetchMovieById(id);
         setMovie(data);
         loadExtras(id);
-      } catch (error) {
-        console.error(error);
+      } catch (err) {
+        console.error(err);
+        setMovie(null);
+        const status = err?.response?.status;
+        if (status === 404) {
+          setError({ type: "not_found", message: "The movie you're looking for doesn't exist or may have been removed." });
+        } else {
+          setError({ type: "load_error", message: "Could not load movie details. Please check your connection and try again." });
+        }
       } finally {
         setLoading(false);
       }
@@ -155,16 +165,26 @@ function MovieDetails() {
   }
 
   if (!movie) {
+    const isNotFound = error?.type === "not_found";
     return (
       <div className="loading-screen" style={{ flexDirection: 'column', gap: 20 }}>
-        <div className="error-icon" style={{ marginBottom: 0 }}>?</div>
-        <h1 style={{ color: 'var(--text-primary)', fontSize: 28 }}>Movie Not Found</h1>
-        <p style={{ color: 'var(--text-muted)', maxWidth: 400, textAlign: 'center' }}>
-          The movie you're looking for doesn't exist or may have been removed.
+        <div className="error-icon" style={{ marginBottom: 0 }}>{isNotFound ? "?" : "!"}</div>
+        <h1 style={{ color: 'var(--text-primary)', fontSize: 28 }}>
+          {isNotFound ? "Movie Not Found" : "Couldn't Load Movie"}
+        </h1>
+        <p style={{ color: 'var(--text-muted)', maxWidth: 420, textAlign: 'center' }}>
+          {error?.message || "The movie you're looking for doesn't exist or may have been removed."}
         </p>
-        <Link to="/" className="retry-btn" style={{ textDecoration: 'none', display: 'inline-block', marginTop: 8 }}>
-          ← Back to Home
-        </Link>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
+          {!isNotFound && (
+            <button className="retry-btn" onClick={() => window.location.reload()} style={{ marginTop: 8 }}>
+              Retry
+            </button>
+          )}
+          <Link to="/" className="retry-btn" style={{ textDecoration: 'none', display: 'inline-block', marginTop: 8 }}>
+            ← Back to Home
+          </Link>
+        </div>
       </div>
     );
   }

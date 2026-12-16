@@ -44,9 +44,6 @@ function Footer() {
                 <div className="footer-bottom">
                     <p className="footer-copy">&copy; {new Date().getFullYear()} MOVIEBASE. All rights reserved.</p>
                     <div className="footer-social">
-                        <a href="#" aria-label="Twitter">𝕏</a>
-                        <a href="#" aria-label="Instagram">📷</a>
-                        <a href="#" aria-label="YouTube">▶</a>
                     </div>
                 </div>
             </div>

@@ -30,7 +30,7 @@ function MovieCard({ movie }) {
             }}
           />
           {releasingToday && (
-            <div className="movie-today-badge">📅 Releasing Today</div>
+            <div className="movie-today-badge">Releasing Today</div>
           )}
           {rating !== null && (
             <div className="movie-rating-badge" style={{ background: getRatingColor(rating) }}>

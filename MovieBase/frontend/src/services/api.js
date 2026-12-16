@@ -3,31 +3,31 @@ import axios from "axios";
 const TMDB_BASE = "https://api.themoviedb.org/3";
 const IMG_BASE = "https://image.tmdb.org/t/p";
 
-const API_KEY = "38ae268a5930a677b062e6a55347addd";
-const READ_ACCESS_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIzOGFlMjY4YTU5MzBhNjc3YjA2MmU2YTU1MzQ3YWRkZCIsIm5iZiI6MTc4MjQ1MDcyMi40MDYwMDAxLCJzdWIiOiI2YTNlMGEyMmQyOTg2MjNmNGI3M2NmNTEiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.grAdA0_431qI_8Vg-RM42c_b7PzCtIyjwTxdcsMfIgc";
+const API_KEY = (import.meta.env.VITE_TMDB_API_KEY || "").trim();
+const READ_ACCESS_TOKEN = (import.meta.env.VITE_TMDB_READ_TOKEN || "").trim();
 
-// ── CORS Proxy ──
-// If your network blocks api.themoviedb.org, set VITE_CORS_PROXY to a proxy URL.
-// Two formats are supported:
-//   1. "{url}" placeholder — the full TMDB URL is substituted as-is (raw),
-//      e.g. https://proxy.cors.sh/{url}
-//   2. Legacy — the proxy prefix is prepended to the URL-encoded target,
-//      e.g. https://corsproxy.io/?  or  https://api.allorigins.win/raw?url=
-// Create a .env file in frontend/ with: VITE_CORS_PROXY=https://corsproxy.io/?
-const CORS_PROXY = import.meta.env.VITE_CORS_PROXY || "";
+// CORS/Network proxy (optional).
+// - In local dev, Vite proxies /tmdb-api -> https://api.themoviedb.org/3 (see vite.config.js),
+//   so no third-party CORS proxy is needed.
+// - In production (static hosting), TMDB supports CORS so direct calls work by default.
+// - If a network blocks TMDB, set VITE_CORS_PROXY to a working proxy URL.
+//   Supported formats:
+//     1. "{url}" placeholder: https://proxy.example.com/{url}  (full TMDB URL substituted raw)
+//     2. Legacy prefix:       https://proxy.example.com/?url=  (URL-encoded target appended)
+const CORS_PROXY = (import.meta.env.VITE_CORS_PROXY || "").trim();
+const DEV_TMDB_PROXY = "/tmdb-api";
 
 const tmdb = axios.create({
-  baseURL: TMDB_BASE,
-  params: {
-    api_key: API_KEY,
-  },
+  // Dev: use Vite's local proxy. Prod: call TMDB directly. If CORS_PROXY is set, interceptor rewrites URLs.
+  baseURL: CORS_PROXY ? TMDB_BASE : (import.meta.env.DEV ? DEV_TMDB_PROXY : TMDB_BASE),
+  params: API_KEY ? { api_key: API_KEY } : {},
   headers: {
-    Authorization: `Bearer ${READ_ACCESS_TOKEN}`,
+    ...(READ_ACCESS_TOKEN ? { Authorization: `Bearer ${READ_ACCESS_TOKEN}` } : {}),
     accept: "application/json",
   },
 });
 
-// ── Request interceptor: route through CORS proxy if configured ──
+// Route requests through an external CORS proxy when VITE_CORS_PROXY is set.
 tmdb.interceptors.request.use((config) => {
   if (CORS_PROXY) {
     // Build full TMDB URL with params
@@ -554,8 +554,10 @@ export const fetchUpcomingTop = async (page = 1, region = "") => {
   };
 };
 
-export const fetchNowPlaying = async (page = 1) => {
-  const { data } = await tmdb.get("/movie/now_playing", { params: { page } });
+export const fetchNowPlaying = async (page = 1, region = "") => {
+  const params = { page };
+  if (region) params.region = region;
+  const { data } = await tmdb.get("/movie/now_playing", { params });
   return {
     movies: toMovieList(data.results),
     page: data.page,

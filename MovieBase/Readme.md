@@ -32,6 +32,7 @@ npm run dev
 | Variable | Purpose |
 | --- | --- |
 | `VITE_CORS_PROXY` | Optional proxy for API calls (e.g. `https://corsproxy.io/?`) — only needed if the content API is blocked on your network. |
+| `VITE_TMDB_API_KEY` | TMDB API key used by the browser client. |
 
 - `.env` — local dev config (committed, proxy enabled by default)
 - `.env.production` — production override (direct API calls, no proxy)

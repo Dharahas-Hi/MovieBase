@@ -14,16 +14,16 @@ const FALLBACK_BG = "https://images.unsplash.com/photo-1489599849927-2ee91cede3b
 
 function HeroSkeleton() {
   return (
-    <div className="hero-swiper" style={{ height: "85vh", background: "var(--bg-secondary)" }}>
-      <div className="hero" style={{ height: "85vh", background: "var(--bg-secondary)" }}>
-        <div className="hero-overlay" style={{ background: "linear-gradient(to right, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.2) 100%)" }}>
-          <div style={{ width: 120, height: 28, background: "var(--bg-elevated)", borderRadius: 30, marginBottom: 16 }} />
-          <div style={{ width: 500, height: 52, background: "var(--bg-elevated)", borderRadius: 8, marginBottom: 14, maxWidth: "90%" }} />
-          <div style={{ width: 300, height: 18, background: "var(--bg-elevated)", borderRadius: 6, marginBottom: 30, maxWidth: "70%" }} />
-          <div style={{ width: 400, height: 72, background: "var(--bg-elevated)", borderRadius: 8, marginBottom: 30, maxWidth: "90%" }} />
-          <div style={{ display: "flex", gap: 16 }}>
-            <div style={{ width: 160, height: 50, background: "var(--bg-elevated)", borderRadius: 40 }} />
-            <div style={{ width: 160, height: 50, background: "var(--bg-elevated)", borderRadius: 40 }} />
+    <div className="hero-swiper hero-skeleton">
+      <div className="hero hero-skeleton">
+        <div className="hero-overlay hero-skeleton-overlay">
+          <div className="hero-skeleton-line hero-skeleton-badge" />
+          <div className="hero-skeleton-line hero-skeleton-title" />
+          <div className="hero-skeleton-line hero-skeleton-meta" />
+          <div className="hero-skeleton-line hero-skeleton-copy" />
+          <div className="hero-skeleton-actions">
+            <div className="hero-skeleton-button" />
+            <div className="hero-skeleton-button" />
           </div>
         </div>
       </div>
@@ -70,7 +70,7 @@ function Hero() {
           <SwiperSlide key={movie.movie_id}>
             <section className="hero" style={{ backgroundImage: `url(${bg})` }}>
               <div className="hero-overlay">
-                <div className="hero-badge">⭐ {movie.imdb_rating ? `${movie.imdb_rating.toFixed(1)}` : "N/A"}</div>
+                <div className="hero-badge">{movie.imdb_rating ? `${movie.imdb_rating.toFixed(1)} Rating` : "Not Rated"}</div>
                 <h1>{movie.title}</h1>
 
                 <div className="hero-meta">
@@ -93,7 +93,7 @@ function Hero() {
 
                 <div className="hero-buttons">
                   <button className="watch-btn" onClick={() => navigate(`/trailer/${movie.movie_id}`)}>
-                    ▶ Watch Trailer
+                    Watch Trailer
                   </button>
                   <button className="details-btn" onClick={() => navigate(`/movie/${movie.movie_id}`)}>
                     More Details

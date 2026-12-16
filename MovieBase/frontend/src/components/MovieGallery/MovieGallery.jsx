@@ -2,7 +2,6 @@ import { useState } from "react";
 import "./MovieGallery.css";
 
 const INITIAL_SHOW = 6;
-const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='225' viewBox='0 0 400 225'%3E%3Crect fill='%231a1a1a' width='400' height='225'/%3E%3Ctext fill='%23555' font-family='Arial' font-size='14' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3EImage unavailable%3C/text%3E%3C/svg%3E";
 
 function MovieGallery({ images }) {
   const [lightbox, setLightbox] = useState(null);

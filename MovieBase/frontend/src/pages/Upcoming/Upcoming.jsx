@@ -21,18 +21,42 @@ const INITIAL_PAGES = 3;
 // ── Region helpers ──
 // Detect the user's region from the browser locale, e.g. "en-IN" -> "IN",
 // "zh-Hans-CN" -> "CN". Falls back to the US if nothing is found.
-function detectRegion() {
-  if (typeof navigator === "undefined") return "US";
+// Region helpers.
+// Prefer the browser locale (e.g. "en-IN" -> "IN"). As a best-effort fallback for
+// static hosting (GitHub Pages) where server-side geo isn't available, try a
+// lightweight IP country lookup and silently ignore failures.
+function detectRegionFromLocale() {
+  if (typeof navigator === "undefined") return "";
   const langs = navigator.languages?.length
     ? navigator.languages
-    : [navigator.language || "en-US"];
+    : [navigator.language || ""];
   for (const lang of langs) {
     const parts = String(lang).replace(/_/g, "-").split("-");
     for (let i = 1; i < parts.length; i++) {
       if (/^[A-Za-z]{2}$/.test(parts[i])) return parts[i].toUpperCase();
     }
   }
-  return "US";
+  return "";
+}
+
+async function detectRegion() {
+  const localeRegion = detectRegionFromLocale();
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const res = await fetch("https://ipwho.is/?fields=success,country_code", {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      const code = data?.success ? String(data.country_code || "").toUpperCase() : "";
+      if (/^[A-Z]{2}$/.test(code)) return code;
+    }
+  } catch {
+    // ignore and fall back to locale
+  }
+  return localeRegion || "US";
 }
 
 function regionNameOf(code) {
@@ -375,10 +399,10 @@ function TrailerRow({ title, badge, movies, onOpen }) {
 // ── Main Page ──
 function Upcoming() {
   const navigate = useNavigate();
-  const detectedRegion = useMemo(() => detectRegion(), []);
+  const initialRegion = useMemo(() => detectRegionFromLocale() || "US", []);
 
-  const [region] = useState(detectedRegion);
-  const [activeRegion, setActiveRegion] = useState(detectedRegion);
+  const [region, setRegion] = useState(initialRegion);
+  const [activeRegion, setActiveRegion] = useState(initialRegion);
   const [usingGlobal, setUsingGlobal] = useState(false);
 
   const [upcomingMovies, setUpcoming] = useState([]);
@@ -388,6 +412,19 @@ function Upcoming() {
   const [page, setPage] = useState(INITIAL_PAGES);
   const [totalPages, setTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
+
+  // Refine region with IP-based lookup (best effort) for static hosting.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const resolved = await detectRegion();
+      if (!cancelled && resolved && resolved !== region) {
+        setRegion(resolved);
+      }
+    })();
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // De-duplicate (by id) and sort by release date, nearest first.
   const mergeAndSort = useCallback((list) => {
@@ -407,6 +444,7 @@ function Upcoming() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const load = async () => {
       setLoading(true);
       try {
@@ -445,6 +483,7 @@ function Upcoming() {
           });
         }
 
+        if (cancelled) return;
         setActiveRegion(usedRegion);
         setUsingGlobal(usedRegion === "");
         setTotalPages(total);
@@ -453,9 +492,10 @@ function Upcoming() {
 
         // 3) Most anticipated + now playing (isolated failures)
         const [topRes, nowRes] = await Promise.allSettled([
-          fetchUpcomingTop(1, usedRegion || region),
-          fetchNowPlaying(),
+          fetchUpcomingTop(1, usedRegion),
+          fetchNowPlaying(1, usedRegion || region),
         ]);
+        if (cancelled) return;
         if (topRes.status === "fulfilled") {
           setAnticipated(topRes.value.movies || []);
         }
@@ -463,12 +503,13 @@ function Upcoming() {
           setNowPlaying(nowRes.value.movies || []);
         }
       } catch (err) {
-        console.error("Failed to load", err);
+        if (!cancelled) console.error("Failed to load", err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     load();
+    return () => { cancelled = true; };
   }, [region, mergeAndSort]);
 
   const loadMore = async () => {
@@ -555,8 +596,6 @@ function Upcoming() {
               const mid = movie.movie_id ?? movie.id;
               const poster = movie.poster_url || NO_POSTER;
               const releaseDate = parseDate(movie.release_date);
-              const isUpcoming =
-                releaseDate && releaseDate.getTime() > Date.now();
 
               return (
                 <div
@@ -589,12 +628,8 @@ function Upcoming() {
                           {formatShortDate(movie.release_date)}
                         </span>
                       )}
-                      {isUpcoming ? (
+                      {releaseDate && (
                         <span className="upcoming-badge-soon">Upcoming</span>
-                      ) : (
-                        releaseDate && (
-                          <span className="upcoming-badge-now">Released</span>
-                        )
                       )}
                     </div>
 

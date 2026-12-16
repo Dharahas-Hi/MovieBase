@@ -40,7 +40,9 @@ function TrailerWatch() {
             if (trailerVideo) {
               trailerUrl = `https://www.youtube.com/watch?v=${trailerVideo.key}`;
             }
-          } catch {}
+          } catch {
+            // Trailer metadata is optional.
+          }
         }
 
         setTrailer(movie);

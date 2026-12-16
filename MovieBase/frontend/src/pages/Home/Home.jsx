@@ -57,11 +57,11 @@ function Home() {
 
   const rowKeys = useMemo(() => {
     const keys = [
-      { key: "trending", title: "🔥 Trending Now", movies: trending },
-      { key: "topRated", title: "⭐ Top Rated", movies: topRated },
-      { key: "nowPlaying", title: "🎬 Now Playing", movies: nowPlaying },
-      { key: "popular", title: "🌟 Popular", movies: popular },
-      { key: "upcoming", title: "📅 Coming Soon", movies: upcoming },
+      { key: "trending", title: "Trending Now", movies: trending },
+      { key: "topRated", title: "Top Rated", movies: topRated },
+      { key: "nowPlaying", title: "Now Playing", movies: nowPlaying },
+      { key: "popular", title: "Popular", movies: popular },
+      { key: "upcoming", title: "Coming Soon", movies: upcoming },
     ];
     return keys.filter((r) => r.movies.length > 0);
   }, [trending, topRated, nowPlaying, upcoming, popular]);
@@ -120,19 +120,18 @@ function Home() {
           {rowKeys.slice(0, visibleRows).map((row) => (
             <MovieRow key={row.key} title={row.title} movies={row.movies} />
           ))}
-          <div ref={sentinelRef} style={{ height: 60, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            {loadingMore && <div className="loader" style={{ width: 36, height: 36, borderWidth: 3 }}></div>}
+          <div ref={sentinelRef} className="home-load-sentinel">
+            {loadingMore && <div className="loader loader-small"></div>}
             {visibleRows < totalRowCount && !loadingMore && (
               <button
                 className="retry-btn"
                 onClick={() => setVisibleRows((prev) => Math.min(prev + ROWS_PER_PAGE, totalRowCount))}
-                style={{ background: "transparent", border: "1px solid #444", color: "#aaa", padding: "10px 30px" }}
               >
                 Load More
               </button>
             )}
             {visibleRows >= totalRowCount && (
-              <p style={{ color: "#555", fontSize: 13 }}>You've seen it all! 🎬</p>
+              <p className="home-load-sentinel-status">End of catalog</p>
             )}
           </div>
         </>
